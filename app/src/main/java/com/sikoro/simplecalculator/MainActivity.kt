@@ -182,7 +182,7 @@ private fun CalculatorScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> U
                         modifier = Modifier.weight(1f).height(68.dp),
                         background = when {
                             isEquals -> MaterialTheme.colorScheme.primary
-                            isOperator -> Operator
+                            isOperator -> if (darkMode) Operator else Color(0xFFE5ECF7)
                             key == "AC" -> Color(0xFF68434A)
                             else -> MaterialTheme.colorScheme.surface
                         },
