@@ -51,9 +51,10 @@ private val Operator = Color(0xFF303B4A)
 @Composable
 fun CalculatorApp() {
     val context = LocalContext.current
+    val systemDarkMode = androidx.compose.foundation.isSystemInDarkTheme()
     var darkMode by remember {
         mutableStateOf(context.getSharedPreferences("calculator_settings", 0)
-            .getBoolean("dark_mode", androidx.compose.foundation.isSystemInDarkTheme()))
+            .getBoolean("dark_mode", systemDarkMode))
     }
     val colors = if (darkMode) darkColorScheme(
         background = DarkBackground, surface = DarkSurface, onSurface = Color(0xFFF2F4F8),
