@@ -33,6 +33,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
+import androidx.compose.material3.Switch
+import androidx.compose.ui.platform.LocalContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,18 +50,32 @@ private val Operator = Color(0xFF303B4A)
 
 @Composable
 fun CalculatorApp() {
-    val dark = androidx.compose.foundation.isSystemInDarkTheme()
-    MaterialTheme(colorScheme = if (dark) darkColorScheme(
-        background = DarkBackground, surface = DarkSurface, primary = Accent
-    ) else lightColorScheme(primary = Color(0xFF245DB5))) {
+    val context = LocalContext.current
+    var darkMode by remember {
+        mutableStateOf(context.getSharedPreferences("calculator_settings", 0)
+            .getBoolean("dark_mode", androidx.compose.foundation.isSystemInDarkTheme()))
+    }
+    val colors = if (darkMode) darkColorScheme(
+        background = DarkBackground, surface = DarkSurface, onSurface = Color(0xFFF2F4F8),
+        onBackground = Color(0xFFF2F4F8), primary = Accent
+    ) else lightColorScheme(
+        background = Color(0xFFF5F7FC), surface = Color.White,
+        onSurface = Color(0xFF18202B), onBackground = Color(0xFF18202B),
+        primary = Color(0xFF245DB5)
+    )
+    MaterialTheme(colorScheme = colors) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            CalculatorScreen()
+            CalculatorScreen(darkMode = darkMode, onDarkModeChange = { enabled ->
+                darkMode = enabled
+                context.getSharedPreferences("calculator_settings", 0)
+                    .edit().putBoolean("dark_mode", enabled).apply()
+            })
         }
     }
 }
 
 @Composable
-private fun CalculatorScreen() {
+private fun CalculatorScreen(darkMode: Boolean, onDarkModeChange: (Boolean) -> Unit) {
     var expression by remember { mutableStateOf("") }
     var result by remember { mutableStateOf("0") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -122,8 +138,23 @@ private fun CalculatorScreen() {
         modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 22.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text("SIMPLE CALCULATOR", color = MaterialTheme.colorScheme.primary,
-            fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column {
+                Text("SIMPLE", color = MaterialTheme.colorScheme.primary,
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text("CALCULATOR", color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (darkMode) "Dark" else "Light", color = MaterialTheme.colorScheme.onBackground,
+                    fontSize = 13.sp)
+                Switch(checked = darkMode, onCheckedChange = onDarkModeChange)
+            }
+        }
         Spacer(Modifier.weight(1f))
         Text(
             text = expression.ifEmpty { "0" },
