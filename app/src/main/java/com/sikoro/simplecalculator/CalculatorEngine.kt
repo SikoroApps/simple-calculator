@@ -39,7 +39,7 @@ object CalculatorEngine {
                 skipSpaces()
                 value = when {
                     consume('+') -> value.add(term(), context)
-                    consume('-') -> value.subtract(term(), context)
+                    (consume('-') || consume('−')) -> value.subtract(term(), context)
                     else -> return value
                 }
             }
